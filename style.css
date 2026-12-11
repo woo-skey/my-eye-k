@@ -54,4 +54,4 @@ td { border-bottom:1px solid var(--line); padding:6px 4px; }
 .doc .box { background:#fff; border:1px solid var(--line); border-radius:14px; padding:14px 16px; margin:12px 0; font-size:15px; }
 .stripes { display:flex; gap:10px; margin:12px 0; }
 .stripes div { flex:1; aspect-ratio:1; border-radius:50%; }
-.stripes small { display:block; text-align:center; color:var(--muted); font-size:12px; }
+.stripes small { display:block; width:fit-content; margin:8px auto 0; padding:4px 12px; border-radius:999px; background:var(--fg); color:#fff; font-size:15px; font-weight:700; }
