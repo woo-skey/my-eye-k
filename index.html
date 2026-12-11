@@ -69,15 +69,23 @@
 
 <section id="result" class="step" hidden>
   <button class="btn ghost back" data-to="distance">← 이전 (거리부터 다시 측정)</button>
-  <p class="kicker">내 눈 해상도</p>
-  <div class="big-num"><span id="ppd"></span><small>PPD</small></div>
-  <p class="muted">시야 1도 안에 픽셀을 이만큼 구분해요 · <span id="cpd"></span> · 소수 시력 환산 약 <span id="acuity"></span>(참고)</p>
-  <div class="meter"><div id="meBar"></div><span id="avgMark"></span></div>
-  <p id="vsStudy" class="small"></p>
+  <div class="hero">
+    <p class="kicker">내 눈 해상도</p>
+    <div class="big-num"><span id="ppd"></span><small>PPD</small></div>
+    <p class="hero-sub">시야 1도 안에 픽셀 <b id="ppdTxt"></b>개까지 구분<br><b id="vsStudy"></b></p>
+    <div class="meter"><div id="meBar"></div><span id="avgMark"></span></div>
+    <p class="small muted"><span id="cpd"></span> · 소수 시력 환산 약 <span id="acuity"></span>(참고)</p>
+  </div>
   <p id="ceilingNote" class="warn" hidden></p>
 
+  <div class="keys">
+    <div class="key main"><span class="k-label">우리 집 TV엔</span><b id="kNeed" class="k-val"></b><span id="kNeedSub" class="k-sub"></span></div>
+    <div class="key"><span class="k-label">4K·8K 차이가 사라지는 거리</span><b class="k-val"><span id="kDist"></span><small> m</small></b><span id="kDistSub" class="k-sub"></span></div>
+    <div class="key"><span class="k-label">폰 화면 한계 (30cm)</span><b class="k-val"><span id="kPpi"></span><small> ppi</small></b><span class="k-sub">이보다 선명해도 차이 못 느낌</span></div>
+  </div>
+
   <div class="panel">
-    <h3>우리 집 TV에 4K·8K가 필요할까?</h3>
+    <h3>우리 집 TV에 맞춰 보기</h3>
     <div class="row">
       <label class="field">TV <input id="tvSize" type="number" value="65" inputmode="numeric"> 인치</label>
       <label class="field">거리 <input id="tvDist" type="number" value="2.5" step="0.1" inputmode="decimal"> m</label>
@@ -85,10 +93,6 @@
     <p id="verdict" class="verdict"></p>
     <table><tbody id="tvBody"></tbody></table>
     <p class="small muted">PPD가 내 눈보다 크면 그 해상도의 픽셀은 내 눈에 안 보여요. 그보다 높은 해상도는 차이를 느끼기 어려워요.</p>
-  </div>
-  <div class="panel">
-    <h3>폰 화면은?</h3>
-    <p>폰을 30cm에서 볼 때 <b><span id="phonePpi"></span> ppi</b>를 넘으면 내 눈은 차이를 못 느껴요.</p>
   </div>
   <div class="row">
     <button id="saveCard" class="btn">결과 카드 저장</button>

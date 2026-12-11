@@ -62,3 +62,23 @@ td { border-bottom:1px solid var(--line); padding:6px 4px; }
 .calibBar input[type=range] { margin-top:10px; }
 .calibBar .btn { white-space:nowrap; }
 .time { text-align:center; font-size:16px; margin:18px 0 0; }
+
+.hero { background:#fff; border:1px solid var(--line); border-radius:18px; padding:18px 18px 12px; margin:12px 0; }
+.hero .big-num { font-size:min(120px, 28vw); color:var(--fg); }
+.hero .big-num small { color:var(--acc); }
+.hero-sub { font-size:17px; margin:6px 0 0; }
+.hero-sub b { color:var(--acc); }
+.keys { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:12px 0; }
+.key { background:#fff; border:1px solid var(--line); border-radius:16px; padding:14px; display:flex; flex-direction:column; gap:4px; }
+.key.main { grid-column:1 / -1; background:var(--fg); color:#fff; border-color:var(--fg); }
+.k-label { font-size:14px; font-weight:700; color:var(--muted); }
+.key.main .k-label, .key.main .k-sub { color:#c9d3e6; }
+.k-val { font-size:34px; font-weight:800; line-height:1.15; color:var(--acc); word-break:keep-all; }
+.key.main .k-val { font-size:40px; color:#fff; }
+.k-val small { font-size:18px; font-weight:700; }
+.k-sub { font-size:13px; color:var(--muted); word-break:keep-all; }
+.hero .big-num { white-space:nowrap; }
+.hero .big-num i { font-style:normal; font-size:.55em; margin-right:4px; vertical-align:.25em; }
+td.nw { white-space:nowrap; }
+td.ok { color:var(--acc); font-weight:700; }
+td.no { color:var(--muted); }

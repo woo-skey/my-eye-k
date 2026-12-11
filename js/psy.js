@@ -130,3 +130,10 @@ export function phonePpiLimit(eyePpd, distCm = 30) {
 export function decimalAcuity(cpd) {
   return cpd / 30;
 }
+
+/** 이 TV에서 해상도 resName의 PPD가 내 눈 PPD와 같아지는 거리(m). 이보다 멀면 그 해상도의 픽셀은 안 보임 */
+export function blendDistM(diagInch, eyePpd, resName = '4K') {
+  const r = RES.find(x => x.name === resName);
+  const pitch = widthMmFromDiag(diagInch) / r.h;
+  return eyePpd * pitch / (2 * Math.tan(0.5 * DEG)) / 1000;
+}

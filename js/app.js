@@ -1,5 +1,5 @@
 // app.js — 단계 진행: 소개 → 화면 크기 맞추기(카드) → 거리 → 줄무늬 테스트 → 결과·TV/폰 판정·공유 카드
-import { CARD_MM, CARD_SHORT_MM, STUDY_PPD, Staircase, ppdOfScreen, maxCpd, minDistanceMm, judgeTv, phonePpiLimit, decimalAcuity } from './psy.js';
+import { CARD_MM, CARD_SHORT_MM, STUDY_PPD, Staircase, ppdOfScreen, maxCpd, minDistanceMm, judgeTv, phonePpiLimit, decimalAcuity, blendDistM } from './psy.js';
 
 const $ = (s) => document.querySelector(s);
 const dpr = () => window.devicePixelRatio || 1;
@@ -118,18 +118,19 @@ function finish() {
   const cpd = ceiling ? S.top : sc.threshold(); // 화면 한계까지 다 맞히면 한계값을 '최소'로 보고
   const eyePpd = 2 * cpd;
   S.res = { cpd, eyePpd, ceiling };
-  $('#ppd').textContent = (ceiling ? '≥ ' : '') + Math.round(eyePpd);
+  $('#ppd').innerHTML = (ceiling ? '<i>≥</i>' : '') + Math.round(eyePpd);
   $('#cpd').textContent = `${cpd.toFixed(1)} cpd`;
   $('#acuity').textContent = (ceiling ? '≥ ' : '') + decimalAcuity(cpd).toFixed(1);
   const pct = Math.round(eyePpd / STUDY_PPD * 100);
-  $('#vsStudy').textContent = `연구 평균(94 PPD)의 ${pct}%`;
+  $('#vsStudy').textContent = `연구 평균(94)의 ${pct}%`;
+  $('#ppdTxt').textContent = (ceiling ? '≥ ' : '') + Math.round(eyePpd);
   $('#meBar').style.width = Math.min(100, eyePpd / 150 * 100) + '%';
   $('#avgMark').style.left = (STUDY_PPD / 150 * 100) + '%';
   const note = $('#ceilingNote');
   if (ceiling) { note.textContent = `이 화면·거리에서 그릴 수 있는 한계(${S.top.toFixed(0)} cpd)까지 다 맞혔어요. 실제 눈은 더 좋을 수 있어요. 더 멀리서 다시 해 보세요.`; note.hidden = false; }
   else if (cpd < 10) { note.textContent = '결과가 아주 낮게 나왔어요. 거리 입력, 화면 크기 맞추기, 안경 착용을 확인하고 다시 해 보세요.'; note.hidden = false; }
   else note.hidden = true;
-  $('#phonePpi').textContent = Math.round(phonePpiLimit(eyePpd, 30));
+  $('#kPpi').textContent = (ceiling ? '≥ ' : '') + Math.round(phonePpiLimit(eyePpd, 30));
   renderTv();
   show('result');
 }
@@ -139,7 +140,7 @@ function renderTv() {
   const tb = $('#tvBody'); tb.innerHTML = '';
   j.rows.forEach(r => {
     const tr = document.createElement('tr');
-    tr.innerHTML = `<td>${r.label}</td><td>${r.ppd.toFixed(0)} PPD</td><td>${r.enough ? '✅ 눈 한계 넘음' : '❌ 픽셀이 보일 수 있음'}</td>`;
+    tr.innerHTML = `<td class="nw">${r.name === 'FHD' ? '풀HD' : r.label}</td><td class="nw">${r.ppd.toFixed(0)} PPD</td><td class="${r.enough ? 'ok' : 'no'}">${r.enough ? '픽셀 안 보임' : '픽셀 보일 수 있음'}</td>`;
     tb.appendChild(tr);
   });
   let verdict;
@@ -148,6 +149,12 @@ function renderTv() {
   else if (j.needed.name === '4K') verdict = `${size}인치를 ${dist}m에서 보면 4K면 충분해요. 8K는 내 눈엔 차이가 거의 없어요.`;
   else verdict = `${size}인치를 ${dist}m에서 보면 내 눈은 4K의 픽셀까지 알아볼 수 있어요. 8K가 의미 있는 드문 눈이에요!`;
   if (S.res.ceiling) verdict = '(최소 기준) ' + verdict;
+  const ge = S.res.ceiling ? '≥ ' : '';
+  $('#kNeed').textContent = !j.needed ? '8K로도 부족' : j.needed.name === 'FHD' ? '풀HD면 충분' : j.needed.name === '4K' ? '4K면 충분' : '8K가 필요';
+  $('#kNeedSub').textContent = `${size}인치 · ${dist}m 거리 기준`;
+  const bd = blendDistM(size, S.res.eyePpd, '4K');
+  $('#kDist').textContent = ge + bd.toFixed(1);
+  $('#kDistSub').textContent = `${size}인치 TV, 이보다 멀면 4K와 8K 구분 못 함`;
   $('#verdict').textContent = verdict;
   S.res.verdict = verdict;
 }
