@@ -78,10 +78,20 @@ function drawGrating(cpd, horizontal) {
   }
   ctx.putImageData(img, 0, 0);
 }
+// 정답 방향 고르기: 무작위지만 "가로·세로·가로·세로" 같은 4연속 번갈이와 같은 방향 4연속은 피함
+const hist = [];
+function pickAnswer() {
+  let c = Math.random() < 0.5 ? 'h' : 'v';
+  const n = hist.length, flip = (x) => (x === 'h' ? 'v' : 'h');
+  if (n >= 3 && hist[n - 1] !== hist[n - 2] && hist[n - 2] !== hist[n - 3] && c !== hist[n - 1]) c = hist[n - 1];
+  if (n >= 3 && hist[n - 1] === hist[n - 2] && hist[n - 2] === hist[n - 3] && c === hist[n - 1]) c = flip(c);
+  hist.push(c);
+  return c;
+}
 function nextTrial() {
   const sc = S.sc;
   if (sc.done) return finish();
-  S.answer = Math.random() < 0.5 ? 'h' : 'v';
+  S.answer = pickAnswer();
   drawGrating(sc.f, S.answer === 'h');
   const p = Math.min(1, sc.reversals.length / sc.reversalsToStop);
   $('#bar').style.width = Math.max(4, p * 100) + '%';
