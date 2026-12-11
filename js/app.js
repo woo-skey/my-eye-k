@@ -130,7 +130,8 @@ function finish() {
   if (ceiling) { note.textContent = `이 화면·거리에서 그릴 수 있는 한계(${S.top.toFixed(0)} cpd)까지 다 맞혔어요. 실제 눈은 더 좋을 수 있어요. 더 멀리서 다시 해 보세요.`; note.hidden = false; }
   else if (cpd < 10) { note.textContent = '결과가 아주 낮게 나왔어요. 거리 입력, 화면 크기 맞추기, 안경 착용을 확인하고 다시 해 보세요.'; note.hidden = false; }
   else note.hidden = true;
-  $('#kPpi').textContent = (ceiling ? '≥ ' : '') + Math.round(phonePpiLimit(eyePpd, 30));
+  S.res.ppi = Math.round(phonePpiLimit(eyePpd, 30));
+  $('#kPpi').textContent = (ceiling ? '≥ ' : '') + S.res.ppi;
   renderTv();
   show('result');
 }
@@ -157,6 +158,7 @@ function renderTv() {
   $('#kDistSub').textContent = `${size}인치 TV, 이보다 멀면 4K와 8K 구분 못 함`;
   $('#verdict').textContent = verdict;
   S.res.verdict = verdict;
+  Object.assign(S.res, { need: $('#kNeed').textContent, size, dist, bd });
 }
 $('#tvSize').addEventListener('input', () => S.res && renderTv());
 $('#tvDist').addEventListener('input', () => S.res && renderTv());
@@ -167,27 +169,54 @@ $('#saveCard').onclick = () => {
   const r = S.res; if (!r) return;
   const c = document.createElement('canvas'); c.width = 1080; c.height = 1350;
   const x = c.getContext('2d');
-  x.fillStyle = '#0d1b2a'; x.fillRect(0, 0, 1080, 1350);
-  // 장식: 가로 줄무늬
-  for (let i = 0; i < 1080; i += 2) { x.fillStyle = `rgba(255,255,255,${0.04 + 0.04 * Math.sin(i / 6)})`; x.fillRect(0, i * 0.07, 1080, 1); }
-  x.fillStyle = '#8ecae6'; x.font = 'bold 44px sans-serif'; x.fillText('내 눈은 몇 K?', 80, 150);
-  x.fillStyle = '#fff'; x.font = 'bold 230px sans-serif'; x.fillText((r.ceiling ? '≥' : '') + Math.round(r.eyePpd), 70, 430);
-  x.font = 'bold 60px sans-serif'; x.fillStyle = '#ffd166'; x.fillText('PPD', 80, 520);
-  x.font = '40px sans-serif'; x.fillStyle = '#e0e1dd';
-  x.fillText(`1도 안에 픽셀 ${Math.round(r.eyePpd)}개까지 구분 · 연구 평균 94`, 80, 600);
+  const F = '"Pretendard", -apple-system, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif';
+  const INK = '#0d1b2a', NAVY = '#1f3a93', MUTED = '#5c677d', LINE = '#e3e7ef';
+  const ge = r.ceiling ? '≥' : '';
+  x.fillStyle = '#fff'; x.fillRect(0, 0, 1080, 1350);
+  // 오른쪽 위: 사선 줄무늬 원 (테스트 그림)
+  const R = 120, cx = 900, cy = 190;
+  for (let yy = -R; yy < R; yy++) for (let xx = -R; xx < R; xx++) {
+    const rr = Math.hypot(xx, yy) / R; if (rr > 1) continue;
+    const w = rr < 0.7 ? 1 : 0.5 + 0.5 * Math.cos(Math.PI * (rr - 0.7) / 0.3);
+    const v = 0.5 + 0.5 * w * Math.sin(2 * Math.PI * (xx - yy) * Math.SQRT1_2 / 16);
+    const g = Math.round(255 - (255 - 13) * (1 - v) * w);
+    x.fillStyle = `rgb(${g},${g},${g})`; x.fillRect(cx + xx, cy + yy, 1, 1);
+  }
+  x.fillStyle = NAVY; x.font = `700 44px ${F}`; x.fillText('내 눈은 몇 K?', 80, 140);
+  x.fillStyle = MUTED; x.font = `500 32px ${F}`; x.fillText('내 눈 해상도', 80, 230);
+  x.fillStyle = INK; x.font = `800 240px ${F}`; const num = ge + Math.round(r.eyePpd);
+  x.fillText(num, 64, 450);
+  const nw = x.measureText(num).width;
+  x.fillStyle = NAVY; x.font = `800 64px ${F}`; x.fillText('PPD', 64 + nw + 20, 450);
+  x.fillStyle = INK; x.font = `500 36px ${F}`;
+  x.fillText(`1도 안에 픽셀 ${ge}${Math.round(r.eyePpd)}개까지 구분 · 연구 평균 94의 ${Math.round(r.eyePpd / 94 * 100)}%`, 80, 525);
   // 막대
-  x.fillStyle = '#1b263b'; x.fillRect(80, 650, 920, 40);
-  x.fillStyle = '#ffd166'; x.fillRect(80, 650, Math.min(920, 920 * r.eyePpd / 150), 40);
-  x.fillStyle = '#fff'; x.fillRect(80 + 920 * 94 / 150, 635, 4, 70);
-  x.font = '28px sans-serif'; x.fillText('평균 94', 80 + 920 * 94 / 150 - 40, 740);
-  // 판정 (줄바꿈)
-  x.font = '42px sans-serif'; x.fillStyle = '#fff';
-  wrap(x, r.verdict, 80, 840, 920, 60);
-  x.fillStyle = '#8d99ae'; x.font = '28px sans-serif';
-  x.fillText('재미용 측정 · 의료용 시력검사 아님', 80, 1250);
-  x.fillText('기준: Ashraf·Chapiro·Mantiuk, Nature Communications 2025', 80, 1295);
+  const bw = 920;
+  x.fillStyle = LINE; roundRect(x, 80, 565, bw, 28, 14); x.fill();
+  x.fillStyle = NAVY; roundRect(x, 80, 565, Math.max(28, Math.min(bw, bw * r.eyePpd / 150)), 28, 14); x.fill();
+  x.fillStyle = INK; x.fillRect(80 + bw * 94 / 150 - 2, 552, 4, 54);
+  x.font = `500 26px ${F}`; x.fillStyle = MUTED; x.textAlign = 'center'; x.fillText('평균 94', 80 + bw * 94 / 150, 640); x.textAlign = 'left';
+  // 핵심 칸 3개
+  x.fillStyle = INK; roundRect(x, 80, 690, 920, 200, 28); x.fill();
+  x.fillStyle = '#c9d3e6'; x.font = `600 30px ${F}`; x.fillText(`우리 집 TV (${r.size}인치 · ${r.dist}m)`, 120, 750);
+  x.fillStyle = '#fff'; x.font = `800 84px ${F}`; x.fillText(r.need, 120, 850);
+  const box = (bx, label, val, unit, sub) => {
+    x.strokeStyle = LINE; x.lineWidth = 3; roundRect(x, bx, 920, 450, 230, 28); x.stroke();
+    x.fillStyle = MUTED; x.font = `600 28px ${F}`; x.fillText(label, bx + 36, 975);
+    x.fillStyle = NAVY; x.font = `800 72px ${F}`; x.fillText(val, bx + 36, 1065);
+    const vw = x.measureText(val).width; x.font = `700 32px ${F}`; x.fillText(unit, bx + 36 + vw + 10, 1065);
+    x.fillStyle = MUTED; x.font = `500 26px ${F}`; x.fillText(sub, bx + 36, 1115);
+  };
+  box(80, '4K·8K 차이가 사라지는 거리', ge + r.bd.toFixed(1), 'm', '이보다 멀면 구분 못 함');
+  box(550, '폰 화면 한계 (30cm)', ge + r.ppi, 'ppi', '이보다 선명해도 똑같아 보임');
+  x.fillStyle = MUTED; x.font = `500 26px ${F}`;
+  x.fillText('재미용 측정 · 의료용 시력검사 아님', 80, 1240);
+  x.fillText('기준: Ashraf·Chapiro·Mantiuk, Nature Communications 2025', 80, 1282);
   c.toBlob(b => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'my-eye-ppd.png'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); }, 'image/png');
 };
+function roundRect(ctx, x, y, w, h, r) {
+  ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+}
 function wrap(ctx, text, x, y, maxW, lh) {
   let line = '';
   for (const ch of text) {
