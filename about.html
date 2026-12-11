@@ -16,12 +16,12 @@
 
   <h2>줄무늬로 어떻게 재요?</h2>
   <div class="stripes">
-    <div><div style="width:100%;aspect-ratio:1;border-radius:50%;background:repeating-linear-gradient(90deg,#111 0 10px,#eee 10px 20px)"></div><small>쉬움</small></div>
-    <div><div style="width:100%;aspect-ratio:1;border-radius:50%;background:repeating-linear-gradient(90deg,#111 0 4px,#eee 4px 8px)"></div><small>보통</small></div>
-    <div><div style="width:100%;aspect-ratio:1;border-radius:50%;background:repeating-linear-gradient(90deg,#555 0 1px,#aaa 1px 2px)"></div><small>한계 근처</small></div>
+    <div><div style="width:100%;aspect-ratio:1;border-radius:50%;background:repeating-linear-gradient(45deg,#111 0 10px,#eee 10px 20px)"></div><small>쉬움</small></div>
+    <div><div style="width:100%;aspect-ratio:1;border-radius:50%;background:repeating-linear-gradient(135deg,#111 0 4px,#eee 4px 8px)"></div><small>보통</small></div>
+    <div><div style="width:100%;aspect-ratio:1;border-radius:50%;background:repeating-linear-gradient(45deg,#555 0 1.5px,#aaa 1.5px 3px)"></div><small>한계 근처</small></div>
   </div>
   <div class="box">
-    줄 간격이 촘촘해질수록 결국 회색 덩어리로 보여요. 방향을 <b>3번 연속 맞히면 한 단계 촘촘하게</b>, <b>1번 틀리면 한 단계 넓게</b> 바꿔요. 이렇게 오르내리다 멈추는 지점이 내 눈의 한계예요(약 79% 맞히는 지점, Levitt 1971 방식).<br><br>
+    줄 간격이 촘촘해질수록 결국 회색 덩어리로 보여요. 줄무늬가 기운 방향(╲ 또는 ╱)을 <b>3번 연속 맞히면 한 단계 촘촘하게</b>, <b>1번 틀리면 한 단계 넓게</b> 바꿔요. 이렇게 오르내리다 멈추는 지점이 내 눈의 한계예요(약 79% 맞히는 지점, Levitt 1971 방식).<br><br>
     한계에서 시야 1도에 줄 쌍(검정+흰색)이 몇 개 있는지(cpd)를 재고, 줄 하나를 픽셀 하나로 보아 <b>2배</b> 하면 PPD가 돼요.
   </div>
 
@@ -36,6 +36,7 @@
     • 의료용 시력검사가 아니에요. 눈이 불편하면 안과에서 검사받으세요.<br>
     • 신용카드·신분증 크기 맞추기와 거리 입력이 정확할수록 결과도 정확해요.<br>
     • 화면이 그릴 수 있는 줄 간격에 한계가 있어서, 아주 좋은 눈은 '≥'(최소값)로 표시돼요.<br>
+    • 줄무늬는 일부러 대각선(╲/╱)으로 보여 줘요. 가로·세로 줄무늬는 화면의 빨강·초록·파랑 서브픽셀과 겹쳐 색이 번지는데, 그 색만 보고도 방향을 맞힐 수 있기 때문이에요. 사람 눈은 대각선을 가로·세로보다 조금 덜 선명하게 보기 때문에(사선 효과), 결과가 약간 낮게 나올 수 있어요.<br>
     • 소수 시력 환산(30 cpd ≈ 1.0)은 대략적인 값이에요.<br>
     • 측정값은 이 기기 안에서만 계산하고 서버로 보내지 않아요.
   </div>

@@ -59,7 +59,9 @@ $('#distDone').onclick = () => {
 };
 function alertBox(msg) { const a = $('#distMsg'); a.textContent = msg; a.hidden = false; }
 
-// ---------- 3. 줄무늬 테스트 (가로/세로 2지선다, 3-down-1-up) ----------
+// ---------- 3. 줄무늬 테스트 (대각선 ╲/╱ 2지선다, 3-down-1-up) ----------
+// 가로/세로 대신 대각선을 쓰는 이유: 세로 줄무늬는 LCD의 RGB 서브픽셀과 겹쳐 색 번짐이 생겨, 안 보여도 색으로 방향을 맞힐 수 있음.
+// 두 대각선은 좌우 대칭이라 이런 단서가 없고, 축 방향 주파수도 f/√2로 낮아져 앨리어싱 여유가 생김.
 function drawGrating(cpd, horizontal) {
   const c = $('#grating'), ctx = c.getContext('2d');
   const N = c.width;
@@ -71,14 +73,14 @@ function drawGrating(cpd, horizontal) {
   for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
     const dx = x - R + 0.5, dy = y - R + 0.5, r = Math.hypot(dx, dy) / R;
     let win = r < 0.75 ? 1 : r < 1 ? 0.5 + 0.5 * Math.cos(Math.PI * (r - 0.75) / 0.25) : 0;
-    const t = horizontal ? y : x;
+    const t = horizontal ? (x - y) * Math.SQRT1_2 : (x + y) * Math.SQRT1_2; // h: ╲ 줄, v: ╱ 줄
     const v = 128 + 127 * win * Math.sin(2 * Math.PI * fpx * t + phase);
     const i = (y * N + x) * 4;
     img.data[i] = img.data[i + 1] = img.data[i + 2] = v; img.data[i + 3] = 255;
   }
   ctx.putImageData(img, 0, 0);
 }
-// 정답 방향 고르기: 무작위지만 "가로·세로·가로·세로" 같은 4연속 번갈이와 같은 방향 4연속은 피함
+// 정답 방향 고르기: 무작위지만 "╲·╱·╲·╱" 같은 4연속 번갈이와 같은 방향 4연속은 피함
 const hist = [];
 function pickAnswer() {
   let c = Math.random() < 0.5 ? 'h' : 'v';
