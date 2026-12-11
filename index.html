@@ -36,10 +36,11 @@
 <section id="calib" class="step" hidden>
   <h2>1. 화면 크기 맞추기</h2>
   <p>카드를 <b>세워서</b> 화면에 대고, 아래 파란 카드의 <b>가로 폭(짧은 변)</b>이 실제 카드와 똑같아지게 조절하세요.</p>
+  <div class="calibBar">
+    <input id="cardSlider" type="range" min="80" max="900" step="1">
+    <div class="row"><button id="minus" class="btn ghost">− 1</button><button id="plus" class="btn ghost">+ 1</button><button id="calibDone" class="btn">맞췄어요</button></div>
+  </div>
   <div class="cardWrap"><div id="card" class="card-shape">💳</div></div>
-  <input id="cardSlider" type="range" min="80" max="900" step="1">
-  <div class="row"><button id="minus" class="btn ghost">− 1</button><button id="plus" class="btn ghost">+ 1</button></div>
-  <button id="calibDone" class="btn big">맞췄어요</button>
 </section>
 
 <section id="distance" class="step" hidden>

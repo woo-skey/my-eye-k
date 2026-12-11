@@ -55,3 +55,6 @@ td { border-bottom:1px solid var(--line); padding:6px 4px; }
 .stripes { display:flex; gap:10px; margin:12px 0; }
 .stripes div { flex:1; aspect-ratio:1; border-radius:50%; }
 .stripes small { display:block; width:fit-content; margin:8px auto 0; padding:4px 12px; border-radius:999px; background:var(--fg); color:#fff; font-size:15px; font-weight:700; }
+.calibBar { position:sticky; top:0; z-index:5; background:var(--bg); padding:10px 0 4px; border-bottom:1px solid var(--line); }
+.calibBar .row { margin:6px 0 0; }
+.calibBar #calibDone { flex:1.4; }
