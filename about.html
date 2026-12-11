@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>원리와 출처 — 내 눈은 몇 K?</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<section class="step doc">
+  <p><a href="./" style="color:var(--acc);text-decoration:none">← 테스트로 돌아가기</a></p>
+  <p class="kicker">원리와 출처</p>
+  <h1 style="font-size:32px">PPD가 뭐예요?</h1>
+  <div class="box"><b>PPD(Pixels Per Degree)</b>는 시야 <b>1도</b> 안에 픽셀이 몇 개 들어가는지를 뜻해요. 팔을 쭉 뻗었을 때 새끼손가락 폭이 대략 1도예요. 화면의 PPD가 내 눈의 PPD보다 크면 픽셀이 안 보여요.</div>
+
+  <h2>줄무늬로 어떻게 재요?</h2>
+  <div class="stripes">
+    <div><div style="width:100%;aspect-ratio:1;border-radius:50%;background:repeating-linear-gradient(90deg,#111 0 10px,#eee 10px 20px)"></div><small>쉬움</small></div>
+    <div><div style="width:100%;aspect-ratio:1;border-radius:50%;background:repeating-linear-gradient(90deg,#111 0 4px,#eee 4px 8px)"></div><small>보통</small></div>
+    <div><div style="width:100%;aspect-ratio:1;border-radius:50%;background:repeating-linear-gradient(90deg,#555 0 1px,#aaa 1px 2px)"></div><small>한계 근처</small></div>
+  </div>
+  <div class="box">
+    줄 간격이 촘촘해질수록 결국 회색 덩어리로 보여요. 방향을 <b>3번 연속 맞히면 한 단계 촘촘하게</b>, <b>1번 틀리면 한 단계 넓게</b> 바꿔요. 이렇게 오르내리다 멈추는 지점이 내 눈의 한계예요(약 79% 맞히는 지점, Levitt 1971 방식).<br><br>
+    한계에서 시야 1도에 줄 쌍(검정+흰색)이 몇 개 있는지(cpd)를 재고, 줄 하나를 픽셀 하나로 보아 <b>2배</b> 하면 PPD가 돼요.
+  </div>
+
+  <h2>TV 판정은 어떻게 해요?</h2>
+  <div class="box">TV 크기와 해상도로 픽셀 한 개의 크기를, 시청 거리로 그 픽셀이 시야 몇 도를 차지하는지 계산해 TV의 PPD를 구해요. <b>TV PPD ≥ 내 눈 PPD</b>이면 그 해상도면 충분하고, 그보다 높은 해상도는 차이를 느끼기 어려워요.</div>
+
+  <h2>비교 기준 '평균 94'는 어디서?</h2>
+  <div class="box">Ashraf, Chapiro, Mantiuk. "Resolution limit of the eye: how many pixels can we see?" <i>Nature Communications</i>, 2025. 케임브리지대·메타 연구진이 실험실 장비로 측정해, 정면·흑백 기준 평균 <b>94 PPD</b>라고 발표했어요. 측정 방법이 이 테스트와 달라서 참고로만 비교해 주세요.</div>
+
+  <h2>한계</h2>
+  <div class="box">
+    • 의료용 시력검사가 아니에요. 눈이 불편하면 안과에서 검사받으세요.<br>
+    • 카드 맞추기와 거리 입력이 정확할수록 결과도 정확해요.<br>
+    • 화면이 그릴 수 있는 줄 간격에 한계가 있어서, 아주 좋은 눈은 '≥'(최소값)로 표시돼요.<br>
+    • 소수 시력 환산(30 cpd ≈ 1.0)은 대략적인 값이에요.<br>
+    • 측정값은 이 기기 안에서만 계산하고 서버로 보내지 않아요.
+  </div>
+
+  <h2>만든 방법</h2>
+  <div class="box">Anthropic의 Claude(AI)로 기획하고 코드를 짰어요. 가상의 관찰자로 수백 번 시뮬레이션해 측정 방식이 실제 한계를 4% 안쪽으로 찾는지 확인했어요.</div>
+  <p><a class="btn big" href="./" style="display:block;text-align:center;text-decoration:none">테스트 하러 가기</a></p>
+</section>
+</body>
+</html>

@@ -43,3 +43,15 @@ td { border-bottom:1px solid var(--line); padding:6px 4px; }
 .muted { color:var(--muted); }
 .about { background:#fff; border:1px solid var(--line); border-radius:14px; padding:12px 16px; margin-top:20px; font-size:14px; }
 .about summary { font-weight:700; cursor:pointer; }
+.how { list-style:none; padding:0; margin:10px 0 6px; counter-reset:n; }
+.how li { display:flex; flex-direction:column; padding:8px 0; border-bottom:1px solid var(--line); }
+.how li:last-child { border-bottom:0; }
+.how b { font-size:15px; }
+.how span { color:var(--muted); font-size:14px; }
+.note { font-size:13px; color:var(--muted); margin:8px 0 2px; }
+.note a, .about a { color:var(--acc); }
+.doc h2 { font-size:20px; margin-top:28px; }
+.doc .box { background:#fff; border:1px solid var(--line); border-radius:14px; padding:14px 16px; margin:12px 0; font-size:15px; }
+.stripes { display:flex; gap:10px; margin:12px 0; }
+.stripes div { flex:1; aspect-ratio:1; border-radius:50%; }
+.stripes small { display:block; text-align:center; color:var(--muted); font-size:12px; }
