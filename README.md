@@ -6,11 +6,11 @@
 ```
 index.html      단계 5개: intro → calib(카드로 화면 크기) → distance → test(줄무늬) → result
 style.css
-js/psy.js       순수 함수: 화면 PPD·최대 표시 주파수·최소 거리, 3-down-1-up 계단법, TV/폰 판정, 소수시력 환산
+js/psy.js       순수 함수: 화면 PPD·최대 표시 주파수·최소 거리, 2-down-1-up 계단법 + 최대우도 임계값 추정, TV/폰 판정, 소수시력 환산
 js/app.js       단계 진행, 줄무늬 렌더링(장치 픽셀 1:1, 원형 창), 결과·TV 표·공유 카드(1080×1350)·공유 링크
 test/psy.test.mjs  기하·TV 판정 수치 + 가상 관찰자 200회×3 시뮬레이션으로 계단법 검증
 ```
-카드 짧은 변(53.98mm) 맞춤 → css px/mm → ×devicePixelRatio = 장치 px/mm → 입력 거리로 화면 PPD 계산 → 줄무늬 주파수(cpd)를 장치 픽셀 주파수로 변환해 그림(최대 1/3 주기/px) → 계단법 반전점 기하평균 = 임계 cpd → 눈 PPD = 2×cpd → TV 해상도별 PPD와 비교
+카드 짧은 변(53.98mm) 맞춤 → css px/mm → ×devicePixelRatio = 장치 px/mm → 입력 거리로 화면 PPD 계산 → 줄무늬 주파수(cpd)를 장치 픽셀 주파수로 변환해 그림(최대 1/3 주기/px) → 계단법으로 문제 배치(24~30문제) → 전체 응답 최대우도 적합(β=3.5, λ=0.02) → 79.4% 지점 = 임계 cpd → 눈 PPD = 2×cpd → TV 해상도별 PPD와 비교
 
 ## 검증 (2026-12-11, Node 22 / Chrome headless, iPhone 크기 에뮬레이션 390×844 @3x)
 - `node test/psy.test.mjs` 11개 통과: 55" 4K @2.5m = 137.6 PPD, 94 PPD@30cm → 456 ppi 등 손계산 일치. 가상 관찰자(임계 15/30/45 cpd)에서 중앙값 15.6/31.4/46.3 cpd(오차 4% 이내), 평균 36~37회 시행.
@@ -26,6 +26,7 @@ GitHub Pages: 새 public 저장소(예: `my-eye-k`) → 이 폴더 파일 전체
 
 ## 근거와 한계
 - 비교 기준: Ashraf, Chapiro, Mantiuk, "Resolution limit of the eye: how many pixels can we see?", Nature Communications (2025), DOI 10.1038/s41467-025-64679-2 — 정면·흑백 평균 94 PPD(빨강·초록 89, 노랑·보라 53). 측정 방법이 달라 참고 비교만.
-- 계단법: 3-down-1-up은 약 79.4% 정답률로 수렴(Levitt, JASA 1971).
+- 계단법: 2-down-1-up(Levitt, JASA 1971)으로 문제를 배치하고, 결과는 전체 응답 최대우도 적합으로 79.4% 지점을 계산. 줄무늬는 서브픽셀 색 단서를 막으려고 대각선(╲/╱).
+- 정밀도(시뮬레이션, 모델 일치 가정): 평균 약 24문제, 중앙값 오차 4% 이내, 개인 1회 측정의 10~90% 범위는 약 ±33%.
 - 소수시력 환산 30 cpd ≈ 1.0 은 대략적 관례 값. 의료 검사 아님.
 - 화면 한계: 폰 60cm에서 약 60 cpd까지 표시 → 그 이상인 눈은 '≥'로 표시.

@@ -23,30 +23,51 @@ export function minDistanceMm(targetCpd, dpxPerMm) {
 }
 
 /**
- * 3-down-1-up 계단법 (Levitt 1971, JASA: 약 79.4% 정답 수준으로 수렴)
- * 주파수를 로그 단위로 조절. 처음엔 1-down으로 빠르게 올라가다 첫 오답부터 3-down-1-up.
- * 정답 → 더 어렵게(주파수 ↑), 오답 → 쉽게(주파수 ↓)
+ * 빠른 계단법 + 최대우도 추정 (20~30문제)
+ * - 문제 배치: 처음엔 맞힐 때마다 크게 올라가다(×1.5), 첫 오답부터 2-down-1-up(×1.25)
+ *   (2-down-1-up은 약 70.7% 지점 근처에 문제를 모음 — Levitt 1971, JASA)
+ * - 결과: 모든 응답으로 심리측정함수 p(f) = 0.5 + (0.5−λ)·exp(−(f/α)^β) 를 최대우도로 맞춘 뒤
+ *   정답률 79.4%가 되는 주파수를 임계값으로 보고 (β=3.5, λ=0.02 고정, α만 격자 탐색)
+ * - 종료: 반전 6번 이상 & 24문제 이상이면 끝, 최대 30문제. 화면 한계에서 계속 맞히면 일찍 끝
  */
+export const PSY_BETA = 3.5, PSY_LAPSE = 0.02, PSY_TARGET = 0.794;
+export function pCorrect(f, alpha, beta = PSY_BETA, lapse = PSY_LAPSE) {
+  return 0.5 + (0.5 - lapse) * Math.exp(-Math.pow(f / alpha, beta));
+}
+export function fitThreshold(trials, { beta = PSY_BETA, lapse = PSY_LAPSE, target = PSY_TARGET, lo = 0.5, hi = 200 } = {}) {
+  let best = null, bestLL = -Infinity;
+  for (let la = Math.log(lo); la <= Math.log(hi); la += 0.005) {
+    const a = Math.exp(la);
+    let ll = 0;
+    for (const t of trials) {
+      const p = Math.min(1 - 1e-9, Math.max(1e-9, pCorrect(t.f, a, beta, lapse)));
+      ll += t.correct ? Math.log(p) : Math.log(1 - p);
+    }
+    if (ll > bestLL) { bestLL = ll; best = a; }
+  }
+  // p = target 이 되는 f: exp(−(f/α)^β) = (target−0.5)/(0.5−λ)
+  return best * Math.pow(-Math.log((target - 0.5) / (0.5 - lapse)), 1 / beta);
+}
 export class Staircase {
-  constructor({ start = 8, min = 2, max = 60, bigStep = 1.5, step = 1.2, reversalsToStop = 8, useLast = 6, maxTrials = 60 } = {}) {
-    Object.assign(this, { f: start, min, max, bigStep, step, reversalsToStop, useLast, maxTrials });
+  constructor({ start = 8, min = 1, max = 60, bigStep = 1.5, step = 1.25, minTrials = 24, maxTrials = 30, reversalsToStop = 6 } = {}) {
+    Object.assign(this, { f: start, min, max, bigStep, step, minTrials, maxTrials, reversalsToStop });
     this.phase = 'fast';
     this.streak = 0;
-    this.lastDir = 0;            // +1 올라감, -1 내려감
+    this.lastDir = 0;
     this.reversals = [];
     this.trials = [];
     this.ceilingHits = 0;
   }
   get done() {
-    return this.reversals.length >= this.reversalsToStop || this.trials.length >= this.maxTrials || this.ceilingHits >= 4;
+    const n = this.trials.length;
+    return n >= this.maxTrials || (n >= this.minTrials && this.reversals.length >= this.reversalsToStop) || this.ceilingHits >= 4;
   }
   _move(dir) {
     if (this.lastDir !== 0 && dir !== this.lastDir) this.reversals.push(this.f);
     this.lastDir = dir;
     const s = this.phase === 'fast' ? this.bigStep : this.step;
-    const nf = dir > 0 ? this.f * s : this.f / s;
     if (dir > 0 && this.f >= this.max) this.ceilingHits++;
-    this.f = Math.min(this.max, Math.max(this.min, nf));
+    this.f = Math.min(this.max, Math.max(this.min, dir > 0 ? this.f * s : this.f / s));
   }
   respond(correct) {
     this.trials.push({ f: this.f, correct });
@@ -57,18 +78,19 @@ export class Staircase {
     }
     if (correct) {
       this.streak++;
-      if (this.streak >= 3) { this.streak = 0; this._move(+1); }
+      if (this.streak >= 2) { this.streak = 0; this._move(+1); }
     } else {
       this.streak = 0;
       this._move(-1);
     }
   }
-  /** 마지막 useLast개 반전점의 기하평균 (반전이 부족하면 최근 시행 평균으로 대체) */
+  /** 모든 응답 최대우도 → 79.4% 지점 (화면 한계를 넘지 않게 자름) */
   threshold() {
-    const r = this.reversals.slice(-this.useLast);
-    if (r.length >= 2) return Math.exp(r.reduce((s, v) => s + Math.log(v), 0) / r.length);
-    const t = this.trials.slice(-6).map(x => x.f);
-    return Math.exp(t.reduce((s, v) => s + Math.log(v), 0) / t.length);
+    return Math.min(this.max, fitThreshold(this.trials));
+  }
+  /** 진행률(0~1): 문제 수 기준 */
+  progress() {
+    return Math.min(1, this.trials.length / (this.reversals.length >= this.reversalsToStop ? this.minTrials : this.maxTrials));
   }
   hitCeiling() { return this.ceilingHits >= 2; }
 }

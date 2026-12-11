@@ -40,7 +40,7 @@ for (const T of [15, 30, 45]) {
   }
   ests.sort((a, b) => a - b);
   const med = ests[100], p10 = ests[20], p90 = ests[180];
-  ok(`계단법 T=${T}cpd 중앙값 ±10%`, near(med, T, 0.10), `중앙 ${med.toFixed(1)}, 10~90% [${p10.toFixed(1)}, ${p90.toFixed(1)}], 평균 시행 ${(trials / 200).toFixed(0)}회`);
+  ok(`계단법 T=${T}cpd 중앙값 ±10%, 문제 수 20~30`, near(med, T, 0.10) && trials / 200 >= 20 && trials / 200 <= 30, `중앙 ${med.toFixed(1)}, 10~90% [${p10.toFixed(1)}, ${p90.toFixed(1)}] (±${(((p90 - p10) / 2) / T * 100).toFixed(0)}%), 평균 ${(trials / 200).toFixed(1)}문제`);
 }
 // 천장: 관찰자가 화면 한계보다 좋으면 ceiling 표시
 {

@@ -95,7 +95,7 @@ function nextTrial() {
   if (sc.done) return finish();
   S.answer = pickAnswer();
   drawGrating(sc.f, S.answer === 'h');
-  const p = Math.min(1, sc.reversals.length / sc.reversalsToStop);
+  const p = sc.progress();
   $('#bar').style.width = Math.max(4, p * 100) + '%';
   $('#trialNo').textContent = sc.trials.length + 1;
 }
