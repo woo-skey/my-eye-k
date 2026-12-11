@@ -186,4 +186,6 @@ $('#share').onclick = async () => {
   } catch {}
 };
 
+document.querySelectorAll('.back').forEach(b => b.onclick = () => { if (b.dataset.to === 'calib') initCalib(); S.sc = null; show(b.dataset.to); });
+
 show('intro');
