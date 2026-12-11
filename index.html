@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>내 눈은 몇 K? — 1분 눈 해상도 테스트</title>
+<meta name="description" content="줄무늬 1분 테스트로 내 눈 해상도(PPD)를 재고, 우리 집 TV·폰에 4K·8K가 필요한지 판정해 드려요.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<section id="intro" class="step">
+  <p class="kicker">1분 눈 해상도 테스트</p>
+  <h1>8K TV,<br>내 눈엔 필요할까?</h1>
+  <p class="lead">2025년 케임브리지·메타 연구진은 사람 눈이 시야 1도 안에서 평균 <b>94픽셀</b>까지 구분한다고 발표했어요. 그럼 <b>내 눈</b>은 몇일까요? 줄무늬가 가로인지 세로인지 고르기만 하면 돼요.</p>
+  <ul class="checks">
+    <li>📱 <b>폰으로 하는 걸 추천</b>해요. 팔을 쭉 펴고 화면을 보면 돼요.</li>
+    <li>👓 평소처럼 안경·렌즈를 끼고 두 눈으로 보세요.</li>
+    <li>💡 화면 밝기를 높이고, 화면 확대(줌)는 하지 마세요.</li>
+    <li>💳 화면 크기를 맞추려면 신용·체크카드 한 장이 필요해요.</li>
+  </ul>
+  <button id="start" class="btn big">시작하기</button>
+  <details class="about">
+    <summary>어떻게 재나요? / 한계</summary>
+    <p><b>원리.</b> 화면에 줄무늬 원을 띄우고, 줄 간격을 점점 촘촘하게 만들어요. 맞히면 더 촘촘하게, 틀리면 덜 촘촘하게 바꾸는 계단법(3번 맞히면 1단계 올림, 1번 틀리면 내림)으로, 약 79% 맞히는 지점을 찾아요. 시야 1도에 줄무늬 한 쌍(밝은 줄+어두운 줄)이 몇 개 들어가는지(cpd)를 재고, 줄 하나를 픽셀 하나로 보아 2배 하면 PPD(1도당 픽셀 수)가 돼요.</p>
+    <p><b>화면 보정.</b> 카드(85.6×53.98mm, 국제 규격 ID-1)의 짧은 변에 맞춰 화면의 실제 크기를 알아내고, 입력한 거리로 각도를 계산해요. 거리를 정확히 잴수록 결과가 정확해요.</p>
+    <p><b>비교 기준.</b> Ashraf, Chapiro, Mantiuk, "Resolution limit of the eye: how many pixels can we see?", <i>Nature Communications</i> (2025). 정면·흑백 평균 94 PPD. 연구는 실험실 장비와 다른 방법으로 쟀기 때문에 이 테스트 결과와는 참고로만 비교하세요.</p>
+    <p><b>한계.</b> 의료용 시력검사가 아니에요. 화면 밝기, 거리 오차, 집중도에 따라 결과가 달라져요. 소수 시력 환산(30 cpd ≈ 1.0)은 대략적인 값이에요. 측정 데이터는 서버로 보내지 않아요.</p>
+    <p><b>만든 방법.</b> Anthropic의 Claude(AI)로 기획하고 코드를 짰으며, 가상 관찰자 시뮬레이션으로 측정 방식의 정확도를 검증했어요.</p>
+  </details>
+</section>
+
+<section id="calib" class="step" hidden>
+  <h2>1. 화면 크기 맞추기</h2>
+  <p>카드를 <b>세워서</b> 화면에 대고, 아래 파란 카드의 <b>가로 폭(짧은 변)</b>이 실제 카드와 똑같아지게 조절하세요.</p>
+  <div class="cardWrap"><div id="card" class="card-shape">💳</div></div>
+  <input id="cardSlider" type="range" min="80" max="900" step="1">
+  <div class="row"><button id="minus" class="btn ghost">− 1</button><button id="plus" class="btn ghost">+ 1</button></div>
+  <button id="calibDone" class="btn big">맞췄어요</button>
+</section>
+
+<section id="distance" class="step" hidden>
+  <h2>2. 거리 정하기</h2>
+  <p>이 화면에서는 눈과 화면 사이를 <b id="distRec"></b> 이상 두면 좋아요.</p>
+  <p id="isPhone" class="hint">📱 폰이면 팔을 쭉 펴세요(보통 55~65cm). 줄자로 한 번 재 두면 가장 정확해요.</p>
+  <p id="isPc" class="hint" hidden>🖥 PC면 이 거리만큼 물러나서 키보드 ← → 로 답하세요. 폰으로 하는 것도 좋아요.</p>
+  <label class="field">실제 거리 <input id="dist" type="number" inputmode="decimal" min="20" max="800"> cm</label>
+  <p id="distMsg" class="warn" hidden></p>
+  <button id="distDone" class="btn big">테스트 시작</button>
+</section>
+
+<section id="test" class="step test" hidden>
+  <div class="progress"><div id="bar"></div></div>
+  <p class="small muted"><span id="trialNo">1</span>번째 · 줄무늬 방향은? 잘 안 보이면 감으로 골라도 돼요.</p>
+  <div class="stage"><canvas id="grating"></canvas></div>
+  <div class="answers">
+    <button id="ansH" class="btn ans">☰<br><span>가로 (←)</span></button>
+    <button id="ansV" class="btn ans">|||<br><span>세로 (→)</span></button>
+  </div>
+</section>
+
+<section id="result" class="step" hidden>
+  <p class="kicker">내 눈 해상도</p>
+  <div class="big-num"><span id="ppd"></span><small>PPD</small></div>
+  <p class="muted">시야 1도 안에 픽셀을 이만큼 구분해요 · <span id="cpd"></span> · 소수 시력 환산 약 <span id="acuity"></span>(참고)</p>
+  <div class="meter"><div id="meBar"></div><span id="avgMark"></span></div>
+  <p id="vsStudy" class="small"></p>
+  <p id="ceilingNote" class="warn" hidden></p>
+
+  <div class="panel">
+    <h3>우리 집 TV에 4K·8K가 필요할까?</h3>
+    <div class="row">
+      <label class="field">TV <input id="tvSize" type="number" value="65" inputmode="numeric"> 인치</label>
+      <label class="field">거리 <input id="tvDist" type="number" value="2.5" step="0.1" inputmode="decimal"> m</label>
+    </div>
+    <p id="verdict" class="verdict"></p>
+    <table><tbody id="tvBody"></tbody></table>
+    <p class="small muted">PPD가 내 눈보다 크면 그 해상도의 픽셀은 내 눈에 안 보여요. 그보다 높은 해상도는 차이를 느끼기 어려워요.</p>
+  </div>
+  <div class="panel">
+    <h3>폰 화면은?</h3>
+    <p>폰을 30cm에서 볼 때 <b><span id="phonePpi"></span> ppi</b>를 넘으면 내 눈은 차이를 못 느껴요.</p>
+  </div>
+  <div class="row">
+    <button id="saveCard" class="btn">결과 카드 저장</button>
+    <button id="share" class="btn ghost">친구에게 도전장</button>
+  </div>
+  <button id="retry" class="btn ghost wide">다시 하기</button>
+  <p class="small muted">재미로 하는 측정이에요. 의료용 시력검사가 아니에요.</p>
+</section>
+
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
