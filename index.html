@@ -34,7 +34,7 @@
 </section>
 
 <section id="calib" class="step" hidden>
-  <button class="back" data-to="intro">← 이전</button>
+  <button class="btn ghost back" data-to="intro">← 이전</button>
   <h2>1. 화면 크기 맞추기</h2>
   <p>카드를 <b>세워서</b> 화면에 대고, 아래 파란 카드의 <b>가로 폭(짧은 변)</b>이 실제 카드와 똑같아지게 조절하세요.</p>
   <div class="calibBar">
@@ -45,7 +45,7 @@
 </section>
 
 <section id="distance" class="step" hidden>
-  <button class="back" data-to="calib">← 이전 (화면 크기)</button>
+  <button class="btn ghost back" data-to="calib">← 이전 (화면 크기)</button>
   <h2>2. 거리 정하기</h2>
   <p>이 화면에서는 눈과 화면 사이를 <b id="distRec"></b> 이상 두면 좋아요.</p>
   <p id="isPhone" class="hint">📱 폰이면 팔을 쭉 펴세요(보통 55~65cm). 줄자로 한 번 재 두면 가장 정확해요.</p>
@@ -56,7 +56,7 @@
 </section>
 
 <section id="test" class="step test" hidden>
-  <button class="back" data-to="distance">← 이전 (거리) · 처음부터 다시 측정</button>
+  <button class="btn ghost back" data-to="distance">← 이전 (거리) · 처음부터 다시 측정</button>
   <div class="progress"><div id="bar"></div></div>
   <p class="small muted"><span id="trialNo">1</span>번째 · 줄무늬 방향은? 잘 안 보이면 감으로 골라도 돼요.</p>
   <div class="stage"><canvas id="grating"></canvas></div>
@@ -67,7 +67,7 @@
 </section>
 
 <section id="result" class="step" hidden>
-  <button class="back" data-to="distance">← 이전 (거리부터 다시 측정)</button>
+  <button class="btn ghost back" data-to="distance">← 이전 (거리부터 다시 측정)</button>
   <p class="kicker">내 눈 해상도</p>
   <div class="big-num"><span id="ppd"></span><small>PPD</small></div>
   <p class="muted">시야 1도 안에 픽셀을 이만큼 구분해요 · <span id="cpd"></span> · 소수 시력 환산 약 <span id="acuity"></span>(참고)</p>
